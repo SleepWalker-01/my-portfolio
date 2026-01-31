@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>V13.0 详细履历版</title>
+    <!-- 预加载关键图片 -->
+    <link rel="preload" as="image" href="img/16.jpg" fetchpriority="high">
+    <!-- 优化：延迟加载字体，使用 font-display: swap -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Liu+Jian+Mao+Cao&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <style>
+        /* --- 1. 核心变量 --- */
+        :root {
+            --bg-color: #050505;
+            --green: #00FF41;
+            --orange: #FF4500;
+            /* 更舒适的间距 */
+            --gap-size: 15px;
+            --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+            width: 100vw;
+            height: 100vh;
+            overscroll-behavior: none;
+            overflow: hidden;
+            /* 优化：硬件加速 */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            /* 防止初始闪烁 */
+            opacity: 1;
+        }
+
+        /* --- 2. 底层：自适应照片墙 --- */
+        .layer-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            /* 优化：加快过渡速度 */
+            transition: opacity 0.3s ease;
+            transform: translateZ(0);
+        }
+
+        .bento-grid {
+            width: 90vw;
+            max-width: 1600px;
+            height: 90vh;
+            display: grid;
+            /* 7×5网格布局 - 更宽松的照片墙 */
+            gap: 18px;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            /* 优化：使用 contain 限制重绘范围 */
+            contain: layout style paint;
+            transform: translateZ(0);
+        }
+
+        @media (max-width: 768px) {
+            .bento-grid {
+                width: 95vw;
+                height: 80vh;
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(8, 1fr);
+            }
+        }
+
+        .cell:not(.cell-main) {
+            position: relative;
+            overflow: hidden;
+            background: #111;
+            opacity: 0;
+            transform: translateY(10px) scale(1.15);
+            /* 优化：使用will-change提示浏览器 */
+            transition: opacity 0.3s ease-out, transform 0.4s ease-out;
+            /* 统一圆角 */
+            border-radius: 6px;
+            min-height: 0;
+            min-width: 0;
+            /* 限制重绘 */
+            contain: layout paint;
+            /* GPU 加速 */
+            backface-visibility: hidden;
+            transform: translate3d(0, 0, 0);
+        }
+
+        /* 为大图添加更大的圆角 */
+        .pos-1,
+        .pos-5,
+        .pos-right {
+            border-radius: 8px;
+        }
+
+        .pos-7,
+        .cell-main {
+            border-radius: 10px;
+        }
+
+        .cell img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            opacity: 0.8;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            /* GPU 加速 */
+            transform: translate3d(0, 0, 0);
+            /* 优化：使用contain提升性能 */
+            contain: paint;
+        }
+
+        /* 占位符渐变背景 */
+        .cell.placeholder {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            contain: layout paint;
+        }
+
+        .cell.placeholder::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40%;
+            height: 40%;
+            background: radial-gradient(circle, rgba(255,69,0,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            will-change: auto;
+        }
+
+        /* C位主角 - 缩小并居中 */
+        .cell.cell-main {
+            position: relative;
+            overflow: hidden;
+            background: #111;
+            border-radius: 6px;
+            min-height: 0;
+            min-width: 0;
+            contain: layout paint;
+            z-index: 10;
+            opacity: 1 !important;
+            transform-origin: center center;
+            /* 优化：加快过渡,添加更多属性的过渡 */
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            /* GPU 加速 */
+            backface-visibility: hidden;
+            transform: translate3d(0, 0, 0) scale(1.6);
+            grid-column: 3 / 6;
+            grid-row: 2 / 4;
+        }
+
+        @media (max-width: 768px) {
+            .cell-main {
+                grid-column: 1 / 3;
+                grid-row: 3 / 5;
+                transform: translate3d(0, 0, 0) scale(1.2);
+                z-index: 20;
+            }
+
+            /* 移动端 Step 0: 主图全屏显示 - 使用transform缩放 */
+            body.step-0 .cell-main {
+                transform: translate3d(0, 0, 0) scale(3.5);
+            }
+        }
+
+        @media (min-width: 769px) {
+            /* 7×5 Grid布局 - 不规则照片墙 */
+
+            /* 第一行 - 不规则布局,只有4张照片 */
+            .pos-1 {
+                grid-column: 1/2;
+                grid-row: 1/2;
+            }
+
+            .pos-2 {
+                grid-column: 3/4;
+                grid-row: 1/2;
+            }
+
+            .pos-3 {
+                grid-column: 5/6;
+                grid-row: 1/2;
+            }
+
+            .pos-top-4 {
+                grid-column: 7/8;
+                grid-row: 1/2;
+            }
+
+            /* 第二行 - 主图左侧和右侧 */
+            .pos-5 {
+                grid-column: 1/3;
+                grid-row: 2/3;
+            }
+
+            /* 主图在 grid-column: 3/6, grid-row: 2/4 */
+
+            .pos-right {
+                grid-column: 6/8;
+                grid-row: 2/3;
+            }
+
+            /* 第三行 - 主图周围4张照片 */
+            .pos-6 {
+                grid-column: 1/2;
+                grid-row: 3/4;
+            }
+
+            .pos-7 {
+                grid-column: 2/3;
+                grid-row: 3/4;
+            }
+
+            /* 主图占据 3/6 列, 2/4 行 */
+
+            .pos-8 {
+                grid-column: 6/7;
+                grid-row: 3/4;
+            }
+
+            .pos-9 {
+                grid-column: 7/8;
+                grid-row: 3/4;
+            }
+
+            /* 第四行 - 不规则布局 */
+            .pos-row4-1 {
+                grid-column: 1/3;
+                grid-row: 4/5;
+            }
+
+            .pos-row4-2 {
+                grid-column: 3/4;
+                grid-row: 4/5;
+            }
+
+            .pos-row4-3 {
+                grid-column: 4/6;
+                grid-row: 4/5;
+            }
+
+            .pos-row4-4 {
+                grid-column: 6/8;
+                grid-row: 4/5;
+            }
+
+            /* 第五行 - 不规则布局 */
+            .pos-row5-1 {
+                grid-column: 1/3;
+                grid-row: 5/6;
+            }
+
+            .pos-row5-2 {
+                grid-column: 3/4;
+                grid-row: 5/6;
+            }
+
+            .pos-row5-3 {
+                grid-column: 5/7;
+                grid-row: 5/6;
+            }
+
+            .pos-row5-4 {
+                grid-column: 7/8;
+                grid-row: 5/6;
+            }
+        }
+
+
+
+        /* 中间文字 */
+        .hero-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1.5);
+            z-index: 20;
+            text-align: center;
+            pointer-events: none;
+            transition: transform 0.6s var(--ease-out), opacity 0.3s;
+            width: 100%;
+            contain: layout style paint;
+        }
+        
+        .hero-text h1 {
+            font-size: 3vw;
+            margin: 0;
+            letter-spacing: 5px;
+            font-weight: bold;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        
+        .hero-text p { 
+            color: var(--green); 
+            letter-spacing: 3px; 
+            margin-top: 15px; 
+            font-size: 1.2vw; 
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .hero-text h1 { font-size: 8vw; letter-spacing: 2px; } 
+            .hero-text p { font-size: 4vw; letter-spacing: 2px; }
+            .hero-text { transform: translate(-50%, -50%) scale(1.2); } 
+        }
+
+
+        /* --- 4. 上层内容 (Layer 2) --- */
+        .layer-content {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 50;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            contain: layout style;
+            transform: translateZ(0);
+        }
+
+        .text-slide {
+            position: absolute;
+            width: 100%;
+            max-width: 1000px;
+            text-align: center;
+            opacity: 0;
+            /* 优化：简化过渡 + 硬件加速 */
+            transition: opacity 0.25s ease;
+            transform: translateZ(0);
+            /* 优化：使用content-visibility提升性能 */
+            content-visibility: auto;
+        }
+
+        /* About 页面的图文布局 */
+        .about-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            text-align: left;
+            contain: layout style;
+        }
+
+        .about-photo {
+            flex-shrink: 0;
+            width: 300px;
+            height: 400px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #222;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            contain: layout paint;
+        }
+        
+        .about-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%);
+            transition: filter 0.3s ease;
+        }
+        .about-container:hover .about-photo img { filter: grayscale(0%); }
+
+        .about-text-wrap { max-width: 500px; }
+        .about-text-wrap h2 { margin-top: 0; text-align: left; }
+
+        /* 关于我的三段式内容 */
+        .about-section {
+            margin-bottom: 25px;
+        }
+        .about-section-title {
+            color: var(--orange);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .about-section-content {
+            color: #ddd;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            .about-container {
+                flex-direction: column; 
+                gap: 30px;
+                text-align: center; 
+            }
+            .about-text-wrap h2 { text-align: center; }
+            .about-photo { width: 200px; height: 260px; }
+        }
+
+
+        /* --- 通用样式 --- */
+        /* 修改后的标题样式 */
+        h2 { 
+            color: var(--orange); 
+            font-size: 2.5rem; 
+            margin-bottom: 30px; 
+            letter-spacing: 2px; 
+            font-weight: bold; 
+            line-height: 1.2;
+        }
+        
+        /* 英文小标题样式 */
+        h2 span.en-sub {
+            display: block;
+            font-size: 1rem;
+            color: #666;
+            letter-spacing: 5px;
+            margin-top: 5px;
+            text-transform: uppercase;
+            font-weight: normal;
+        }
+
+        @media (max-width: 768px) { h2 { font-size: 2rem; margin-bottom: 20px; } }
+
+        p { line-height: 1.8; color: #ddd; font-size: 1.1rem; }
+        @media (max-width: 768px) { p { font-size: 1rem; line-height: 1.6; } }
+
+
+        /* --- 核心修改：Experience 页面排版 (V13 新增) --- */
+        /* 容器 */
+        .exp-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: left; /* 整体左对齐 */
+            contain: layout style;
+        }
+
+        /* 单个工作经历块 */
+        .exp-item {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #222; /* 极细分割线 */
+            transition: border-bottom-color 0.25s ease;
+        }
+        .exp-item:hover { border-bottom-color: var(--green); }
+
+        /* 第一行：公司 + 时间 */
+        .exp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            color: #ccc;
+        }
+        .exp-company { font-weight: bold; color: #fff; }
+        .exp-time { font-size: 0.9rem; color: #666; font-family: 'Arial', sans-serif;}
+
+        /* 第二行：职位 */
+        .exp-role {
+            font-size: 1.3rem;
+            color: var(--green); /* 职位用绿色高亮 */
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        /* 第三行：工作内容 */
+        .exp-desc {
+            font-size: 1rem;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        /* 手机端适配：时间可能需要换行 */
+        @media (max-width: 768px) {
+            .exp-header { flex-direction: column; align-items: flex-start; gap: 5px;}
+            .exp-item { margin-bottom: 20px; padding-bottom: 15px;}
+        }
+
+
+        /* === 作品展示页面样式 (图文混排) === */
+
+        /* 作品分类标签栏 */
+        .works-category-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin: 30px 0 40px 0;
+            position: relative;
+        }
+
+        .category-tab {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 10px 0;
+            position: relative;
+            transition: color 0.2s ease;
+            user-select: none;
+        }
+
+        .category-tab:hover {
+            color: #999;
+        }
+
+        .category-tab.active {
+            color: var(--orange);
+        }
+
+        /* 标签下划线 */
+        .category-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--orange);
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                width: 0;
+                left: 50%;
+            }
+            to {
+                width: 100%;
+                left: 0;
+            }
+        }
+
+        /* 移动端标签栏 */
+        @media (max-width: 768px) {
+            .works-category-tabs {
+                gap: 30px;
+                margin: 20px 0 30px 0;
+            }
+
+            .category-tab {
+                font-size: 0.95rem;
+            }
+        }
+
+        /* 工作流图片容器 */
+        .work-images-container {
+            flex: 0 0 60%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            contain: layout style;
+        }
+
+        /* 单个图片盒子 */
+        .work-image-box {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #111;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            contain: layout style;
+            transition: all 0.3s ease;
+        }
+
+        /* 确保16:9比例 */
+        .work-image-box::before {
+            content: '';
+            display: block;
+            padding-top: 56.25%; /* 16:9比例 (9/16 = 0.5625) */
+        }
+
+        /* 鼠标悬停效果 */
+        .work-image-box:hover {
+            transform: scaleY(1.2) translateY(-10%);
+            box-shadow: 0 16px 32px rgba(255, 69, 0, 0.4);
+        }
+
+        /* 确保图片占位符正确显示 */
+        .work-image-box .placeholder-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 图片占位符 */
+        .placeholder-image {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        /* 过程图片占位符 */
+        .placeholder-image.process {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        }
+
+        /* 结果图片占位符 */
+        .placeholder-image.result {
+            background: linear-gradient(135deg, #1a1a1a 0%, #3d2d2d 100%);
+        }
+
+        /* 图片标签 */
+        .image-label {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .work-images-container {
+                flex: 1 1 100%;
+                height: auto;
+                flex-direction: row;
+            }
+
+            .work-image-box {
+                flex: 1;
+                min-height: 150px;
+            }
+
+            .image-label {
+                font-size: 0.9rem;
+                padding: 8px 16px;
+            }
+        }
+
+        /* 作品分类容器 */
+        .works-category-content {
+            display: none;
+        }
+
+        .works-category-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 作品容器 - 垂直布局两个作品 */
+        .works-grid {
+            width: 100%;
+            max-width: 1200px;
+            height: 80vh; /* 限制总高度避免溢出 */
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 30px; /* 两个作品之间的间距 */
+            padding: 0 40px;
+            box-sizing: border-box;
+            contain: layout style;
+        }
+
+        /* 单个作品行 - 水平布局 */
+        .work-row {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            flex: 1; /* 每个作品占据一半空间 */
+            max-height: calc(40vh - 15px); /* 确保两个作品不超出容器 */
+            min-height: 0; /* 允许收缩 */
+            contain: layout style;
+        }
+
+        /* 反向布局(偶数作品) */
+        .work-row.reverse {
+            flex-direction: row-reverse;
+        }
+
+        /* 视频容器 - 60%宽度 */
+        .work-video-box {
+            flex: 0 0 60%;
+            height: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #111;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            /* 优化：硬件加速 */
+            transform: translate3d(0, 0, 0);
+            contain: layout paint;
+        }
+
+        .work-row:hover .work-video-box {
+            transform: translate3d(0, -3px, 0);
+            box-shadow: 0 12px 32px rgba(255, 69, 0, 0.3);
+        }
+
+        .work-video-box video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain; /* 保持视频比例,避免裁切 */
+            background: #000;
+            contain: layout paint;
+        }
+
+        /* 文字容器 - 40%宽度 */
+        .work-text-box {
+            flex: 0 0 40%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            contain: layout style;
+        }
+
+        /* 作品标题 */
+        .work-title {
+            color: var(--orange);
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+            letter-spacing: 1px;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+        }
+
+        /* 作品元信息 */
+        .work-meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Arial', sans-serif;
+            text-align: left;
+        }
+
+        /* 作品描述 */
+        .work-description {
+            color: #ccc;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin: 0;
+            text-align: left;
+        }
+
+        /* 担任岗位 */
+        .work-role {
+            color: var(--orange);
+            font-size: 0.95rem;
+            margin: 0.5rem 0 0.8rem 0;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .works-grid {
+                height: auto;
+                gap: 40px;
+                padding: 20px;
+            }
+
+            .work-row,
+            .work-row.reverse {
+                flex-direction: column;
+                max-height: none;
+                gap: 20px;
+            }
+
+            .work-video-box,
+            .work-text-box {
+                flex: 1 1 100%;
+                height: auto;
+            }
+
+            .work-video-box {
+                min-height: 250px;
+            }
+
+            .work-text-box {
+                text-align: center;
+                padding: 0;
+            }
+
+            .work-title {
+                font-size: 1.4rem;
+            }
+
+            .work-meta {
+                font-size: 0.85rem;
+            }
+
+            .work-description {
+                font-size: 0.95rem;
+            }
+
+            .work-role {
+                font-size: 0.85rem;
+            }
+        }
+
+
+
+        /* --- 状态机控制 --- 优化：简化过渡 */
+
+        /* Step 0: 主图全屏显示 - 使用transform缩放实现 */
+        body.step-0 .cell-main {
+            transform: translate3d(0, 0, 0) scale(2.5);
+            z-index: 15;
+        }
+
+        body.step-0 .cell-main img {
+            opacity: 1;
+        }
+
+        body.step-0 .hero-text {
+            transform: translate(-50%, -50%) scale(1.5);
+        }
+
+        body.step-1 .cell-main { transform: translate3d(0, 0, 0) scale(1); }
+        body.step-1 .cell { opacity: 1; transform: translateY(0); }
+        body.step-1 .hero-text { transform: translate(-50%, -50%) scale(1); }
+
+        body.step-2 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-2 .hero-text { opacity: 0; }
+        body.step-2 #text-about { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        body.step-3 .layer-grid { opacity: 0; }
+        body.step-3 .hero-text { opacity: 0; }
+        body.step-3 #text-about { opacity: 0; }
+        body.step-3 #text-exp { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        /* Step 4: 作品展示页 1/3 */
+        body.step-4 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-4 .hero-text { opacity: 0; }
+        body.step-4 #text-exp { opacity: 0; }
+        body.step-4 #text-works-1 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        /* Step 5: 作品展示页 2/3 */
+        body.step-5 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-5 .hero-text { opacity: 0; }
+        body.step-5 #text-works-1 { opacity: 0; }
+        body.step-5 #text-works-2 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        /* Step 6: 作品展示页 3/3 */
+        body.step-6 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-6 .hero-text { opacity: 0; }
+        body.step-6 #text-works-2 { opacity: 0; }
+        body.step-6 #text-works-3 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        /* Step 7: 第四个作品页面 */
+        body.step-7 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-7 .hero-text { opacity: 0; }
+        body.step-7 #text-works-1,
+        body.step-7 #text-works-2,
+        body.step-7 #text-works-3 { opacity: 0; }
+        body.step-7 #text-works-4 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        /* 第8个导航点高亮 */
+        body.step-7 .dot:nth-child(8) { background: var(--orange); transform: scale(1.5); }
+
+
+
+        /* 导航点 */
+        .nav {
+            position: fixed;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            gap: 20px;
+            display: flex;
+            flex-direction: column;
+            contain: layout style paint;
+        }
+        @media (max-width: 768px) {
+            .nav {
+                right: auto;
+                top: auto;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                flex-direction: row; 
+                gap: 15px;
+            }
+        }
+        .dot { width: 8px; height: 8px; background: #333; border-radius: 50%; transition: background 0.2s ease, transform 0.2s ease; }
+        
+        body.step-0 .dot:nth-child(1) { background: #fff; transform: scale(1.5); }
+        body.step-1 .dot:nth-child(2) { background: var(--green); transform: scale(1.5); }
+        body.step-2 .dot:nth-child(3) { background: var(--orange); transform: scale(1.5); }
+        body.step-3 .dot:nth-child(4) { background: var(--orange); transform: scale(1.5); }
+        body.step-4 .dot:nth-child(5) { background: var(--orange); transform: scale(1.5); }
+        body.step-5 .dot:nth-child(6) { background: var(--orange); transform: scale(1.5); }
+        body.step-6 .dot:nth-child(7) { background: var(--orange); transform: scale(1.5); }
+
+
+        /* --- 现代风格文字动画 --- 优化：简化动画 */
+        .animated-title {
+            display: inline-block;
+            position: relative;
+        }
+
+        .animated-title .char {
+            display: inline-block;
+            opacity: 0;
+            animation: fadeInUp 0.3s ease forwards;
+            animation-delay: calc(0.15s + var(--delay));
+        }
+
+        /* 各字符延迟时间和字体 */
+        .char-1 {
+            --delay: 0s;
+            font-family: 'Zhi Mang Xing', cursive;
+            font-weight: normal;
+        }
+
+        .char-2 {
+            --delay: 0.05s;
+            font-family: 'Ma Shan Zheng', cursive;
+            font-weight: normal;
+        }
+
+        .char-3 {
+            --delay: 0.1s;
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-weight: normal;
+        }
+
+        .char-4 {
+            --delay: 0.15s;
+            font-family: 'Long Cang', cursive;
+            font-weight: normal;
+        }
+
+        .char-5 {
+            --delay: 0.2s;
+            font-family: 'Liu Jian Mao Cao', cursive;
+            font-weight: normal;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 滚动提示图标 */
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 100;
+            opacity: 1;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            contain: layout style paint;
+        }
+
+        body.step-1 .scroll-hint,
+        body.step-2 .scroll-hint,
+        body.step-3 .scroll-hint,
+        body.step-4 .scroll-hint,
+        body.step-5 .scroll-hint,
+        body.step-6 .scroll-hint,
+        body.step-7 .scroll-hint {
+            opacity: 0;
+        }
+
+        .scroll-hint p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        .scroll-icon {
+            width: 28px;
+            height: 45px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 14px;
+            margin: 0 auto;
+            position: relative;
+            animation: scrollBounce 2s infinite;
+        }
+
+        .scroll-wheel {
+            width: 4px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 2px;
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: scrollWheel 2s infinite;
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes scrollWheel {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(16px);
+            }
+        }
+
+        /* Lightbox图片放大功能 */
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .lightbox.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            animation: zoomIn 0.25s ease;
+            border-radius: 4px;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 50px;
+            font-weight: 300;
+            color: #fff;
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+            z-index: 10000;
+            line-height: 1;
+        }
+
+        .lightbox-close:hover {
+            color: var(--orange);
+            transform: rotate(90deg);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* 照片墙图片可点击样式 */
+        .bento-grid .cell img {
+            cursor: pointer;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+
+        .bento-grid .cell img:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .animated-title .char {
+                animation-duration: 0.25s;
+            }
+
+            .scroll-hint {
+                bottom: 30px;
+            }
+
+            .scroll-hint p {
+                font-size: 11px;
+            }
+
+            .lightbox-close {
+                top: 20px;
+                right: 20px;
+                font-size: 40px;
+            }
+
+            .lightbox-content {
+                max-width: 95%;
+                max-height: 95%;
+            }
+        }
+
+    </style>
+</head>
+<body class="step-0">
+
+    <div class="nav">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+
+    <div class="layer-grid">
+        <div class="bento-grid">
+            <!-- 主照片 - 中心位置 -->
+            <div class="cell cell-main">
+                <img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/16.jpg" fetchpriority="high" loading="eager" decoding="async" alt="">
+            </div>
+
+            <!-- 第1行 - 不规则布局,只有4张照片 -->
+            <div class="cell pos-1"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/1.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-2"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/13.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-3"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/3.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-top-4"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/17.jpg" loading="lazy" decoding="async" alt=""></div>
+
+            <!-- 第2行 - 围绕主照片 -->
+            <div class="cell pos-5"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/4.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-right"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/18.jpg" loading="lazy" decoding="async" alt=""></div>
+
+            <!-- 第3行 - 围绕主照片 -->
+            <div class="cell pos-6"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/5.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-7"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/9.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-8"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/7.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-9"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/19.jpg" loading="lazy" decoding="async" alt=""></div>
+
+            <!-- 第4行 - 不规则布局 -->
+            <div class="cell pos-row4-1"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/8.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-row4-3"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/20.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-row4-4"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/10.jpg" loading="lazy" decoding="async" alt=""></div>
+
+            <!-- 第5行 - 不规则布局 -->
+            <div class="cell pos-row5-1"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/21.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-row5-2"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/11.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-row5-3"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/22.jpg" loading="lazy" decoding="async" alt=""></div>
+            <div class="cell pos-row5-4"><img src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/12.jpg" loading="lazy" decoding="async" alt=""></div>
+        </div>
+        
+        <div class="hero-text">
+            <h1 class="animated-title">
+                <span class="char char-1">个</span>
+                <span class="char char-2">人</span>
+                <span class="char char-3" style="color: var(--orange)">作</span>
+                <span class="char char-4" style="color: var(--orange)">品</span>
+                <span class="char char-5">集</span>
+            </h1>
+            <p>PORTFOLIO</p>
+        </div>
+
+        <!-- 滚动提示图标 -->
+        <div class="scroll-hint">
+            <div class="scroll-icon">
+                <div class="scroll-wheel"></div>
+            </div>
+            <p>向下滚动</p>
+        </div>
+    </div>
+
+    <!-- 图片放大Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-close">&times;</span>
+        <img class="lightbox-content" id="lightbox-img">
+    </div>
+
+    <div class="layer-content">
+        
+        <div class="text-slide" id="text-about">
+            <div class="about-container">
+                <div class="about-photo placeholder">
+                </div>
+                <div class="about-text-wrap">
+                    <h2>关于我 <span class="en-sub">ABOUT ME</span></h2>
+
+                    <div class="about-section">
+                        <div class="about-section-title">01</div>
+                        <div class="about-section-content">
+                            拥有 4 年传媒行业从业经验，工作职能涵盖了从前期的策划、分镜、拍摄、到后期的剪辑。<br><br>
+                            2 年教培行业创业背景，在创业期间参与了市场决策、教务规划等运营环节。
+                        </div>
+                    </div>
+
+                    <div class="about-section">
+                        <div class="about-section-title">02</div>
+                        <div class="about-section-content">
+                            先后参与并完成了《江苏警官学院 75 周年》、《吴江文体上场》、《盐城未成年人保护》以及《连云港四美警察》等政企形象片的摄制工作。主要负责视觉内容的拍摄与后期制作，协助项目完成了从创意脚本到影像成片的落地执行。
+                        </div>
+                    </div>
+
+                    <div class="about-section">
+                        <div class="about-section-title">03</div>
+                        <div class="about-section-content">
+                            目前在影视制作中引入生成式 AI 与自动化工具，如 ComfyUI、n8n 等，用以优化传统内容生产流程。致力于在保持视觉审美标准的同时，利用技术手段探索更高效率的创作模式与叙事可能。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-slide" id="text-exp">
+            <h2>个人经验 <span class="en-sub">EXPERIENCE</span></h2>
+            
+            <div class="exp-container">
+                <div class="exp-item">
+                    <div class="exp-header">
+                        <span class="exp-company">孔雀蓝(江苏)文化科技有限公司</span>
+                        <span class="exp-time">2021.07.01 – 2025.12.31</span>
+                    </div>
+                    <div class="exp-role">摄像、影视制作</div>
+                    <div class="exp-desc">
+                        <strong>职能描述：</strong>负责影视项目的<span style="color: var(--orange)">全流程生产</span>，涵盖前期创意策划、分镜脚本创作、现场拍摄以及后期剪辑与调色。<br><br>
+                        <strong>核心工作：</strong><br>
+                        • 主导并参与了多项<span style="color: var(--orange)">政企形象宣传片</span>的摄制任务，包括<span style="color: var(--orange)">《江苏警官学院 75 周年》</span>、<span style="color: var(--orange)">吴江文体旅宣传片</span>及<span style="color: var(--orange)">《连云港四美警察》</span>系列。<br>
+                        • 根据项目需求<span style="color: var(--orange)">独立完成视觉分镜设计</span>，确保成片风格与品牌调性高度一致。<br>
+                        • 技术应用：熟练运用<span style="color: var(--orange)">达芬奇（DaVinci Resolve）</span>等专业软件进行后期制作，并开始尝试在工作流中引入 <span style="color: var(--orange)">AI 辅助分镜创作</span>。
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-header">
+                        <span class="exp-company">苏州多多畅职教育文化科技有限公司</span>
+                        <span class="exp-time">2024.02.15 – 2025.12.31</span>
+                    </div>
+                    <div class="exp-role">教务主管</div>
+                    <div class="exp-desc">
+                        <strong>职能描述：</strong>负责公司核心<span style="color: var(--orange)">教务体系的建设</span>，涵盖教学大纲的制定、课程规划以及教学内容的质量把控。<br><br>
+                        <strong>核心工作：</strong><br>
+                        • 针对<span style="color: var(--orange)">大专生就业服务</span>领域，主导设计了完整的<span style="color: var(--orange)">教学内容大纲</span>，确立了课程的逻辑架构与知识点分布。<br>
+                        • 负责<span style="color: var(--orange)">教学内容的最终审核与规划</span>，确保输出的内容符合市场岗位需求与教学标准。<br>
+                        • 运营协作：参与创业期间的<span style="color: var(--orange)">市场决策讨论</span>，从产品内容角度为市场投放与教务管理提供专业建议。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: 作品展示页 1/3 (2024最新作品) -->
+        <div class="text-slide" id="text-works-1">
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 1/4</span></h2>
+
+            <!-- 分类标签栏 -->
+            <div class="works-category-tabs">
+                <div class="category-tab active" data-category="film">影视作品</div>
+                <div class="category-tab" data-category="workflow">工作流构建</div>
+                <div class="category-tab" data-category="ai">AI短片</div>
+            </div>
+
+            <!-- 影视作品分类 -->
+            <div class="works-category-content active" data-category-content="film">
+                <div class="works-grid">
+                <!-- 作品1: 2024-12-28 盐城亭湖区 (左视频+右文字) -->
+                <div class="work-row">
+                    <div class="work-video-box">
+                        <video controls preload="none" playsinline>
+                            <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_weichengianren_01.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="work-text-box">
+                        <h3 class="work-title">盐城亭湖区·未成年人保护</h3>
+                        <p class="work-meta">2024.12 | 公益纪实</p>
+                        <p class="work-role">担任：摄像、剪辑</p>
+                        <p class="work-description">盐城亭湖区未成年人保护工作纪实,关注儿童成长与权益保障。</p>
+                    </div>
+                </div>
+
+                <!-- 作品2: 2024-09-12 文体旅 (左文字+右视频) -->
+                <div class="work-row reverse">
+                    <div class="work-text-box">
+                        <h3 class="work-title">文体旅·区运会《上场》</h3>
+                        <p class="work-meta">2024.09 | 体育宣传</p>
+                        <p class="work-role">担任：摄像、剪辑</p>
+                        <p class="work-description">吴江文体旅局区运会宣传片,展现运动激情与城市活力。</p>
+                    </div>
+                    <div class="work-video-box">
+                        <video controls preload="none" playsinline>
+                            <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_shangchang_02.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- 工作流构建分类 -->
+            <div class="works-category-content" data-category-content="workflow">
+                <div class="works-grid">
+                    <!-- 文案自动创作工作流 -->
+                    <div class="work-row">
+                        <div class="work-images-container">
+                            <div class="work-image-box">
+                                <div class="placeholder-image process">
+                                    <div class="image-label">创作过程</div>
+                                </div>
+                            </div>
+                            <div class="work-image-box">
+                                <div class="placeholder-image result">
+                                    <div class="image-label">创作结果</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">文案自动创作<span style="color: var(--green)">工作流</span></h3>
+                            <p class="work-meta">2024 | 自动化工作流</p>
+                            <p class="work-role">技术栈：n8n、GPT API、内容管理系统</p>
+                            <p class="work-description">基于AI的自动化文案创作工作流，根据预设主题和关键词自动生成符合品牌调性的文案内容，支持多平台格式适配和批量生成。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI短片分类 -->
+            <div class="works-category-content" data-category-content="ai">
+                <div class="works-grid">
+                    <!-- AI短片示例1 -->
+                    <div class="work-row">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI实验短片：《数字梦境》</h3>
+                            <p class="work-meta">2024 | AI生成短片</p>
+                            <p class="work-role">创作工具：Runway、Midjourney、ComfyUI</p>
+                            <p class="work-description">结合AI图像生成与视频生成技术创作的实验性短片，探索人工智能辅助下的新型叙事语言与视觉表达可能性。</p>
+                        </div>
+                    </div>
+
+                    <!-- AI短片示例2 -->
+                    <div class="work-row reverse">
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI创意广告：《未来城市》</h3>
+                            <p class="work-meta">2024 | AI生成广告</p>
+                            <p class="work-role">创作工具：Stable Diffusion、Pika Labs</p>
+                            <p class="work-description">运用AI工具快速产出的概念性广告短片，展示科技与创意结合的高效内容生产流程，验证AI在商业视频制作中的实用价值。</p>
+                        </div>
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example2.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: 作品展示页 2/3 (2024-2023作品) -->
+        <div class="text-slide" id="text-works-2">
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 2/4</span></h2>
+
+            <!-- 分类标签栏 -->
+            <div class="works-category-tabs">
+                <div class="category-tab active" data-category="film">影视作品</div>
+                <div class="category-tab" data-category="workflow">工作流构建</div>
+                <div class="category-tab" data-category="ai">AI短片</div>
+            </div>
+
+            <!-- 影视作品分类 -->
+            <div class="works-category-content active" data-category-content="film">
+                <div class="works-grid">
+                <!-- 作品3: 2024-07-15 蓝色的温度 (左视频+右文字) -->
+                <div class="work-row">
+                    <div class="work-video-box">
+                        <video controls preload="none" playsinline>
+                            <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_lansewendu_03.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="work-text-box">
+                        <h3 class="work-title">蓝色的温度</h3>
+                        <p class="work-meta">2024.07 | 公安题材</p>
+                        <p class="work-role">担任：摄像、剪辑</p>
+                        <p class="work-description">公安题材短片,探索制服下的人性温度与职业坚守。</p>
+                    </div>
+                </div>
+
+                <!-- 作品4: 2024-06-07 江苏警官学院 (左文字+右视频) -->
+                <div class="work-row reverse">
+                    <div class="work-text-box">
+                        <h3 class="work-title">江苏警官学院75周年开场片</h3>
+                        <p class="work-meta">2024.06 | 教育宣传</p>
+                        <p class="work-role">担任：摄像</p>
+                        <p class="work-description">江苏警官学院建校75周年庆典开场片,展现警校育人成果与时代担当。</p>
+                    </div>
+                    <div class="work-video-box">
+                        <video controls preload="none" playsinline>
+                            <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_jingguanxueyuan_04.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- 工作流构建分类 -->
+            <div class="works-category-content" data-category-content="workflow">
+                <div class="works-grid">
+                    <!-- 素材自动化搜集工作流 -->
+                    <div class="work-row">
+                        <div class="work-images-container">
+                            <div class="work-image-box">
+                                <div class="placeholder-image process">
+                                    <div class="image-label">搜集过程</div>
+                                </div>
+                            </div>
+                            <div class="work-image-box">
+                                <div class="placeholder-image result">
+                                    <div class="image-label">搜集结果</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">素材自动化搜集<span style="color: var(--green)">工作流</span></h3>
+                            <p class="work-meta">2024 | 自动化工作流</p>
+                            <p class="work-role">技术栈：N8N、GeminiAPI、油管API</p>
+                            <p class="work-description">自动化素材搜集和管理工作流，根据关键词和主题自动从多个平台抓取相关素材，进行分类整理和质量筛选，为内容创作提供丰富的素材库。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI短片分类 -->
+            <div class="works-category-content" data-category-content="ai">
+                <div class="works-grid">
+                    <!-- AI短片示例1 -->
+                    <div class="work-row">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI实验短片：《数字梦境》</h3>
+                            <p class="work-meta">2024 | AI生成短片</p>
+                            <p class="work-role">创作工具：Runway、Midjourney、ComfyUI</p>
+                            <p class="work-description">结合AI图像生成与视频生成技术创作的实验性短片，探索人工智能辅助下的新型叙事语言与视觉表达可能性。</p>
+                        </div>
+                    </div>
+
+                    <!-- AI短片示例2 -->
+                    <div class="work-row reverse">
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI创意广告：《未来城市》</h3>
+                            <p class="work-meta">2024 | AI生成广告</p>
+                            <p class="work-role">创作工具：Stable Diffusion、Pika Labs</p>
+                            <p class="work-description">运用AI工具快速产出的概念性广告短片，展示科技与创意结合的高效内容生产流程，验证AI在商业视频制作中的实用价值。</p>
+                        </div>
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example2.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6: 作品展示页 3/3 (2023-2022作品) -->
+        <div class="text-slide" id="text-works-3">
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 3/4</span></h2>
+
+            <!-- 分类标签栏 -->
+            <div class="works-category-tabs">
+                <div class="category-tab active" data-category="film">影视作品</div>
+                <div class="category-tab" data-category="workflow">工作流构建</div>
+                <div class="category-tab" data-category="ai">AI短片</div>
+            </div>
+
+            <!-- 影视作品分类 -->
+            <div class="works-category-content active" data-category-content="film">
+                <div class="works-grid">
+                <!-- 作品5: 2023-11-17 四美评选 (左视频+右文字) -->
+                <div class="work-row">
+                    <div class="work-video-box">
+                        <video controls preload="none" playsinline>
+                            <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_simei_05.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="work-text-box">
+                        <h3 class="work-title">四美评选参赛片</h3>
+                        <p class="work-meta">2023.11 | 公安题材</p>
+                        <p class="work-role">担任：导演、摄像、剪辑</p>
+                        <p class="work-description">连云港公安四美警察评选参赛作品,记录基层民警的温暖故事。</p>
+                    </div>
+                </div>
+
+                <!-- 作品6: 2022 张家港边检站 (左文字+右视频) -->
+                <div class="work-row reverse">
+                    <div class="work-text-box">
+                        <h3 class="work-title">张家港边检站·奋进四十载</h3>
+                        <p class="work-meta">2022 | 政务宣传</p>
+                        <p class="work-role">担任：摄像、剪辑</p>
+                        <p class="work-description">张家港出入境边防检查站成立40周年纪念片,回顾初心使命与发展历程。</p>
+                    </div>
+                    <div class="work-video-box">
+                        <video controls preload="none" playsinline>
+                            <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_zhangjiagang_06.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- 工作流构建分类 -->
+            <div class="works-category-content" data-category-content="workflow">
+                <div class="works-grid">
+                    <!-- 热点自动抓取工作流 -->
+                    <div class="work-row">
+                        <div class="work-images-container">
+                            <div class="work-image-box">
+                                <div class="placeholder-image process">
+                                    <div class="image-label">抓取过程</div>
+                                </div>
+                            </div>
+                            <div class="work-image-box">
+                                <div class="placeholder-image result">
+                                    <div class="image-label">抓取结果</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">热点自动抓取<span style="color: var(--green)">工作流</span></h3>
+                            <p class="work-meta">2024 | 自动化工作流</p>
+                            <p class="work-role">技术栈：飞书多维表格集成、自动化机器人、N8N、searh.API</p>
+                            <p class="work-description">实时热点监测和分析工作流，自动抓取多个平台的热点话题和趋势，进行数据分析和情感分析，为内容创作提供及时的热点参考。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI短片分类 -->
+            <div class="works-category-content" data-category-content="ai">
+                <div class="works-grid">
+                    <!-- AI短片示例1 -->
+                    <div class="work-row">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI实验短片：《数字梦境》</h3>
+                            <p class="work-meta">2024 | AI生成短片</p>
+                            <p class="work-role">创作工具：Runway、Midjourney、ComfyUI</p>
+                            <p class="work-description">结合AI图像生成与视频生成技术创作的实验性短片，探索人工智能辅助下的新型叙事语言与视觉表达可能性。</p>
+                        </div>
+                    </div>
+
+                    <!-- AI短片示例2 -->
+                    <div class="work-row reverse">
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI创意广告：《未来城市》</h3>
+                            <p class="work-meta">2024 | AI生成广告</p>
+                            <p class="work-role">创作工具：Stable Diffusion、Pika Labs</p>
+                            <p class="work-description">运用AI工具快速产出的概念性广告短片，展示科技与创意结合的高效内容生产流程，验证AI在商业视频制作中的实用价值。</p>
+                        </div>
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example2.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 7: 作品展示页 4/4 (2022作品) -->
+        <div class="text-slide" id="text-works-4">
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 4/4</span></h2>
+
+            <!-- 分类标签栏 -->
+            <div class="works-category-tabs">
+                <div class="category-tab active" data-category="film">影视作品</div>
+                <div class="category-tab" data-category="workflow">工作流构建</div>
+                <div class="category-tab" data-category="ai">AI短片</div>
+            </div>
+
+            <!-- 影视作品分类 -->
+            <div class="works-category-content active" data-category-content="film">
+                <div class="works-grid">
+                <!-- 作品7: 2022-09-27 遇见同里 (左视频+右文字) -->
+                <div class="work-row">
+                    <div class="work-video-box">
+                        <video controls preload="none" playsinline>
+                            <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_shidi_07.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="work-text-box">
+                        <h3 class="work-title">遇见同里 悦见湿地</h3>
+                        <p class="work-meta">2022.09 | 旅游宣传</p>
+                        <p class="work-role">担任：导演、摄像、剪辑</p>
+                        <p class="work-description">同里古镇旅游宣传片,以'湿地'为主题,展现江南水乡的诗意与温婉。</p>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- 工作流构建分类 -->
+            <div class="works-category-content" data-category-content="workflow">
+                <div class="works-grid">
+                    <!-- 文案自动创作工作流 -->
+                    <div class="work-row">
+                        <div class="work-images-container">
+                            <div class="work-image-box">
+                                <div class="placeholder-image process">
+                                    <div class="image-label">创作过程</div>
+                                </div>
+                            </div>
+                            <div class="work-image-box">
+                                <div class="placeholder-image result">
+                                    <div class="image-label">创作结果</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">文案自动创作<span style="color: var(--green)">工作流</span></h3>
+                            <p class="work-meta">2024 | 自动化工作流</p>
+                            <p class="work-role">技术栈：n8n、GPT API、内容管理系统</p>
+                            <p class="work-description">基于AI的自动化文案创作工作流，根据预设主题和关键词自动生成符合品牌调性的文案内容，支持多平台格式适配和批量生成。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI短片分类 -->
+            <div class="works-category-content" data-category-content="ai">
+                <div class="works-grid">
+                    <!-- AI短片示例1 -->
+                    <div class="work-row">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI实验短片：《数字梦境》</h3>
+                            <p class="work-meta">2024 | AI生成短片</p>
+                            <p class="work-role">创作工具：Runway、Midjourney、ComfyUI</p>
+                            <p class="work-description">结合AI图像生成与视频生成技术创作的实验性短片，探索人工智能辅助下的新型叙事语言与视觉表达可能性。</p>
+                        </div>
+                    </div>
+
+                    <!-- AI短片示例2 -->
+                    <div class="work-row reverse">
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI创意广告：《未来城市》</h3>
+                            <p class="work-meta">2024 | AI生成广告</p>
+                            <p class="work-role">创作工具：Stable Diffusion、Pika Labs</p>
+                            <p class="work-description">运用AI工具快速产出的概念性广告短片，展示科技与创意结合的高效内容生产流程，验证AI在商业视频制作中的实用价值。</p>
+                        </div>
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example2.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 优化：使用 passive 事件监听器
+        // 触屏滑动支持
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            if (isAnimating) return;
+            if (touchStartY - touchEndY > 50) {
+                if (currentStep < maxStep && canNavigateToNextStep(currentStep + 1)) {
+                    changeStep(currentStep + 1);
+                }
+            }
+            if (touchEndY - touchStartY > 50) {
+                if (currentStep > 0 && canNavigateToPrevStep(currentStep - 1)) {
+                    changeStep(currentStep - 1);
+                }
+            }
+        }
+
+        // 鼠标滚轮逻辑 - 优化：添加节流
+        let currentStep = 0;
+        const maxStep = 7;
+        let isAnimating = false;
+        let lastWheelTime = 0;
+        const wheelThrottle = 80; // 节流时间 80ms
+
+        window.addEventListener('wheel', (e) => {
+            const now = Date.now();
+            if (isAnimating || (now - lastWheelTime < wheelThrottle)) return;
+            if (Math.abs(e.deltaY) < 20) return;
+
+            lastWheelTime = now;
+            const direction = e.deltaY > 0 ? 1 : -1;
+
+            // 检查是否允许切换页面
+            if (direction === 1 && currentStep < maxStep) {
+                if (canNavigateToNextStep(currentStep + 1)) {
+                    changeStep(currentStep + 1);
+                }
+            } else if (direction === -1 && currentStep > 0) {
+                if (canNavigateToPrevStep(currentStep - 1)) {
+                    changeStep(currentStep - 1);
+                }
+            }
+        }, { passive: true });
+
+        // 检查是否可以导航到下一步
+        function canNavigateToNextStep(nextStep) {
+            // 如果当前在作品页面 (step 4-7)
+            if (currentStep >= 4 && currentStep <= 7 && nextStep >= 4 && nextStep <= 7) {
+                // 获取当前选中的分类
+                const activeTab = document.querySelector('.category-tab.active');
+                if (activeTab) {
+                    const category = activeTab.getAttribute('data-category');
+                    // 影视作品分类可以在所有4个页面之间切换
+                    // 工作流构建分类只能在前3个页面之间切换
+                    if (category === 'workflow' && nextStep > 6) {
+                        return false;
+                    }
+                    // 只有影视作品和工作流构建分类可以在作品页面之间切换
+                    if (category !== 'film' && category !== 'workflow') {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        // 检查是否可以导航到上一步
+        function canNavigateToPrevStep(prevStep) {
+            // 如果当前在作品页面 (step 4-7)
+            if (currentStep >= 4 && currentStep <= 7 && prevStep >= 4 && prevStep <= 7) {
+                // 获取当前选中的分类
+                const activeTab = document.querySelector('.category-tab.active');
+                if (activeTab) {
+                    const category = activeTab.getAttribute('data-category');
+                    // 只有影视作品和工作流构建分类可以在作品页面之间切换
+                    if (category !== 'film' && category !== 'workflow') {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function changeStep(newStep) {
+            isAnimating = true;
+            const oldStep = currentStep;
+            currentStep = newStep;
+            document.body.className = `step-${currentStep}`;
+
+            // 视频懒加载：只在切换到作品页面时加载视频
+            loadVideosForStep(newStep);
+
+            // 更新作品页面页码和分类标签状态（如果在作品页面）
+            if (newStep >= 4 && newStep <= 7) {
+                // 获取当前激活的分类
+                let activeCategory = 'film';
+                const activeTab = document.querySelector('.category-tab.active');
+                if (activeTab) {
+                    activeCategory = activeTab.getAttribute('data-category');
+                }
+
+                // 确保所有页面的分类标签状态一致
+                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll(`.category-tab[data-category="${activeCategory}"]`).forEach(t => {
+                    t.classList.add('active');
+                });
+
+                // 确保所有页面的内容状态一致
+                document.querySelectorAll('.works-category-content').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll(`[data-category-content="${activeCategory}"]`).forEach(c => {
+                    c.classList.add('active');
+                });
+
+                // 更新导航图标显示
+                updateNavDots(activeCategory);
+
+                // 更新页码显示
+                updateWorksPageNumber(activeCategory);
+            }
+
+            // ✅ 新增: 当从 step-0 切换到 step-1 时，监听主图缩放完成
+            if (oldStep === 0 && newStep === 1) {
+                const mainCell = document.querySelector('.cell-main');
+                if (mainCell) {
+                    // 监听主图的 transform 动画结束
+                    mainCell.addEventListener('transitionend', function onMainTransitionEnd(e) {
+                        // 只响应 transform 属性的过渡结束
+                        if (e.propertyName === 'transform') {
+                            mainCell.removeEventListener('transitionend', onMainTransitionEnd);
+                            // 立即触发照片墙动画
+                            triggerPhotoWallAnimation();
+                        }
+                    });
+                }
+            }
+
+            // 优化：缩短锁定时间,匹配更快的过渡
+            setTimeout(() => { isAnimating = false; }, 300);
+        }
+
+        // 照片墙缩放动画 - 在主图缩小完成后触发
+        function triggerPhotoWallAnimation() {
+            const firstRowCells = document.querySelectorAll('.pos-1, .pos-2, .pos-top-4, .pos-3, .pos-right, .pos-5, .pos-6');
+            const otherCells = document.querySelectorAll('.bento-grid .cell:not(.cell-main):not(.pos-1):not(.pos-2):not(.pos-top-4):not(.pos-3):not(.pos-right):not(.pos-5):not(.pos-6)');
+
+            // 第一批: 第一行照片依次渐显 + 缩放 (0-300ms)
+            firstRowCells.forEach((cell, index) => {
+                setTimeout(() => {
+                    cell.style.opacity = '1';
+                    cell.style.transform = 'translateY(0) scale(1)';
+                }, index * 40);
+            });
+
+            // 第二批: 其他照片依次渐显 + 缩放 (300ms后开始)
+            setTimeout(() => {
+                otherCells.forEach((cell, index) => {
+                    setTimeout(() => {
+                        cell.style.opacity = '1';
+                        cell.style.transform = 'translateY(0) scale(1)';
+                    }, index * 30);
+                });
+            }, 300);
+        }
+
+        // 视频懒加载函数
+        const loadedSteps = new Set();
+        function loadVideosForStep(step) {
+            // 只对作品页面（step 4-7）进行视频加载
+            if (step >= 4 && step <= 7 && !loadedSteps.has(step)) {
+                const pageId = `text-works-${step - 3}`;
+                const page = document.getElementById(pageId);
+                if (page) {
+                    const videos = page.querySelectorAll('video');
+                    videos.forEach(video => {
+                        if (video.getAttribute('preload') === 'none') {
+                            video.setAttribute('preload', 'metadata');
+                            video.load();
+                        }
+                    });
+                    loadedSteps.add(step);
+                }
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (isAnimating) return;
+            if (e.key === 'ArrowDown') {
+                if (currentStep < maxStep && canNavigateToNextStep(currentStep + 1)) {
+                    changeStep(currentStep + 1);
+                }
+            }
+            else if (e.key === 'ArrowUp') {
+                if (currentStep > 0 && canNavigateToPrevStep(currentStep - 1)) {
+                    changeStep(currentStep - 1);
+                }
+            }
+        });
+
+        // 优化：页面加载完成后再显示内容
+        window.addEventListener('DOMContentLoaded', () => {
+            // 作品分类标签切换功能
+            initCategoryTabs();
+
+            // 初始化页码显示（默认为影视作品）
+            updateWorksPageNumber('film');
+        });
+
+        // 控制导航图标显示
+        function updateNavDots(category) {
+            const dots = document.querySelectorAll('.nav .dot');
+            if (category === 'workflow') {
+                // 工作流构建分类只显示7个导航图标
+                dots.forEach((dot, index) => {
+                    if (index === 7) { // 第8个导航点（索引7）
+                        dot.style.display = 'none';
+                    } else {
+                        dot.style.display = 'block';
+                    }
+                });
+            } else {
+                // 其他分类显示所有8个导航图标
+                dots.forEach(dot => {
+                    dot.style.display = 'block';
+                });
+            }
+        }
+
+        // 作品分类标签切换
+        function initCategoryTabs() {
+            const tabs = document.querySelectorAll('.category-tab');
+            const contents = document.querySelectorAll('.works-category-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const category = tab.getAttribute('data-category');
+
+                    // 移除所有active状态
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => c.classList.remove('active'));
+
+                    // 添加active状态到所有相同类别的标签
+                    document.querySelectorAll(`.category-tab[data-category="${category}"]`).forEach(t => {
+                        t.classList.add('active');
+                    });
+
+                    // 添加active状态到对应内容
+                    document.querySelectorAll(`[data-category-content="${category}"]`).forEach(c => {
+                        c.classList.add('active');
+                    });
+
+                    // 更新导航图标显示
+                    updateNavDots(category);
+
+                    // 更新页码显示
+                    updateWorksPageNumber(category);
+                });
+            });
+        }
+
+        // 更新作品页面页码显示
+        function updateWorksPageNumber(category) {
+            const pageNumberElements = document.querySelectorAll('#works-page-number');
+            if (!pageNumberElements.length) return;
+
+            // 根据分类和当前步骤更新页码
+            let pageText = '';
+
+            if (category === 'film') {
+                // 影视作品：1/4, 2/4, 3/4, 4/4
+                const pageNum = currentStep >= 4 && currentStep <= 7 ? currentStep - 3 : 1;
+                pageText = `WORKS ${pageNum}/4`;
+            } else if (category === 'workflow') {
+                // 工作流构建：1/3, 2/3, 3/3
+                let pageNum = 1;
+                if (currentStep === 4) {
+                    pageNum = 1; // 文案自动创作工作流
+                } else if (currentStep === 5) {
+                    pageNum = 2; // 素材自动化搜集工作流
+                } else if (currentStep === 6) {
+                    pageNum = 3; // 热点自动抓取工作流
+                }
+                pageText = `WORKS ${pageNum}/3`;
+            } else if (category === 'ai') {
+                // AI短片：1/1
+                pageText = 'WORKS 1/1';
+            }
+
+            // 更新所有页面的页码显示
+            pageNumberElements.forEach(element => {
+                element.textContent = pageText;
+            });
+        }
+
+        // 图片点击放大功能
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxClose = document.querySelector('.lightbox-close');
+
+        // 为所有照片墙图片添加点击事件（排除主图）
+        document.querySelectorAll('.bento-grid .cell:not(.cell-main) img').forEach(img => {
+            img.addEventListener('click', () => {
+                lightbox.classList.add('active');
+                lightboxImg.src = img.src;
+                document.body.style.overflow = 'hidden'; // 禁止页面滚动
+            });
+        });
+
+        // 关闭lightbox函数
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = ''; // 恢复页面滚动
+        }
+
+        // 点击关闭按钮
+        lightboxClose.addEventListener('click', closeLightbox);
+
+        // 点击背景关闭
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // ESC键关闭
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>
