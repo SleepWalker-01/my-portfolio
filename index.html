@@ -215,31 +215,76 @@
             content-visibility: auto;
         }
         
-        #text-about, #text-exp {
+        #text-about, #text-about-2, #text-about-3, #text-exp, #text-exp-2 {
             padding: 0 20px !important;
             overflow-y: auto !important;
             max-height: 80vh !important;
             -webkit-overflow-scrolling: touch !important;
         }
         
-        #text-about::-webkit-scrollbar, #text-exp::-webkit-scrollbar {
+        #text-about::-webkit-scrollbar, #text-about-2::-webkit-scrollbar, #text-about-3::-webkit-scrollbar, #text-exp::-webkit-scrollbar, #text-exp-2::-webkit-scrollbar {
             width: 6px !important;
         }
         
-        #text-about::-webkit-scrollbar-track, #text-exp::-webkit-scrollbar-track {
+        #text-about::-webkit-scrollbar-track, #text-about-2::-webkit-scrollbar-track, #text-about-3::-webkit-scrollbar-track, #text-exp::-webkit-scrollbar-track, #text-exp-2::-webkit-scrollbar-track {
             background: rgba(0, 0, 0, 0.1) !important;
             border-radius: 3px !important;
         }
         
-        #text-about::-webkit-scrollbar-thumb, #text-exp::-webkit-scrollbar-thumb {
+        #text-about::-webkit-scrollbar-thumb, #text-about-2::-webkit-scrollbar-thumb, #text-about-3::-webkit-scrollbar-thumb, #text-exp::-webkit-scrollbar-thumb, #text-exp-2::-webkit-scrollbar-thumb {
             background: rgba(0, 255, 65, 0.3) !important;
             border-radius: 3px !important;
+        }
+        
+        #text-exp-2 .exp-container {
+            max-width: 100% !important;
+            margin: 0 auto !important;
+            padding: 0 20px !important;
         }
         
         #text-exp .exp-container {
             max-width: 100% !important;
             margin: 0 auto !important;
             padding: 0 20px !important;
+        }
+        
+        #text-exp .exp-grid {
+            width: 100% !important;
+            max-width: 1200px !important;
+            margin: 0 auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 40px !important;
+        }
+        
+        #text-exp .exp-row {
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 20px !important;
+            min-height: 0 !important;
+        }
+        
+        #text-exp .exp-row.reverse {
+            flex-direction: row-reverse !important;
+        }
+        
+        #text-exp .exp-content {
+            flex: 0 0 60% !important;
+            padding: 20px !important;
+            background: rgba(0, 0, 0, 0.2) !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+            transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+        }
+        
+        #text-exp .exp-content:hover {
+            transform: translateY(-3px) !important;
+            box-shadow: 0 8px 24px rgba(0, 255, 65, 0.2) !important;
+        }
+        
+        #text-exp .exp-placeholder {
+            flex: 0 0 40% !important;
+            min-height: 200px !important;
         }
         
         #text-exp .exp-desc {
@@ -251,14 +296,30 @@
         }
         
         @media (min-width: 769px) {
-            #text-about, #text-exp {
+            #text-about, #text-about-2, #text-about-3, #text-exp, #text-exp-2 {
                 padding: 0 120px !important;
                 max-height: none !important;
                 overflow-y: visible !important;
             }
             
-            #text-exp .exp-container {
+            #text-exp .exp-container, #text-exp-2 .exp-container {
                 padding: 0 40px !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            #text-exp .exp-row {
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+            
+            #text-exp .exp-content {
+                flex: 1 1 100% !important;
+                padding: 15px !important;
+            }
+            
+            #text-exp .exp-placeholder {
+                display: none !important;
             }
         }
 
@@ -312,6 +373,7 @@
         .exp-role { font-size: 1.1rem; color: var(--green); margin-bottom: 12px; font-weight: bold; }
         .exp-desc { font-size: 0.95rem; color: #888; line-height: 1.7; }
         .exp-desc strong { display: block; margin-bottom: 10px; }
+        .exp-desc p { margin: 10px 0; text-indent: 2em; }
         .exp-desc br { margin-bottom: 8px; }
         .exp-desc ul { margin: 12px 0; padding-left: 20px; }
         .exp-desc li { margin-bottom: 8px; }
@@ -324,7 +386,7 @@
 
         @keyframes slideIn { from { width: 0; left: 50%; } to { width: 100%; left: 0; } }
 
-        .work-images-container { flex: 0 0 40%; display: flex; flex-direction: row; gap: 15px; contain: layout style; }
+        .work-images-container { flex: 0 0 30%; display: flex; flex-direction: row; gap: 15px; contain: layout style; }
         .work-image-box { position: relative; border-radius: 8px; overflow: hidden; background: #111; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); contain: layout style; transition: all 0.3s ease; flex: 1; }
         .work-image-box::before { content: ''; display: block; padding-top: 56.25%; }
         .work-image-box:hover { transform: scale(1.05); box-shadow: 0 16px 32px rgba(255, 69, 0, 0.4); }
@@ -366,31 +428,61 @@
         body.step-2 .hero-text { opacity: 0; }
         body.step-2 #text-about { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
-        body.step-3 .layer-grid { opacity: 0; }
+        body.step-3 .layer-grid { opacity: 0; pointer-events: none; }
         body.step-3 .hero-text { opacity: 0; }
         body.step-3 #text-about { opacity: 0; }
-        body.step-3 #text-exp { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        body.step-3 #text-about-2 { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
         body.step-4 .layer-grid { opacity: 0; pointer-events: none; }
         body.step-4 .hero-text { opacity: 0; }
-        body.step-4 #text-exp { opacity: 0; }
-        body.step-4 #text-works-1 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        body.step-4 #text-about-2 { opacity: 0; }
+        body.step-4 #text-about-3 { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
         body.step-5 .layer-grid { opacity: 0; pointer-events: none; }
         body.step-5 .hero-text { opacity: 0; }
-        body.step-5 #text-works-1 { opacity: 0; }
-        body.step-5 #text-works-2 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        body.step-5 #text-about-3 { opacity: 0; }
+        body.step-5 #text-exp { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
         body.step-6 .layer-grid { opacity: 0; pointer-events: none; }
         body.step-6 .hero-text { opacity: 0; }
-        body.step-6 #text-works-2 { opacity: 0; }
-        body.step-6 #text-works-3 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        body.step-6 #text-exp { opacity: 0; }
+        body.step-6 #text-exp-2 { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
         body.step-7 .layer-grid { opacity: 0; pointer-events: none; }
         body.step-7 .hero-text { opacity: 0; }
-        body.step-7 #text-works-1, body.step-7 #text-works-2, body.step-7 #text-works-3 { opacity: 0; }
-        body.step-7 #text-works-4 { opacity: 1; transform: translateY(0); pointer-events: auto; }
-        body.step-7 .dot:nth-child(8) { background: var(--orange); transform: scale(1.5); }
+        body.step-7 #text-exp-2 { opacity: 0; }
+        body.step-7 #text-works-1 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        body.step-8 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-8 .hero-text { opacity: 0; }
+        body.step-8 #text-works-1 { opacity: 0; }
+        body.step-8 #text-works-5 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        body.step-9 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-9 .hero-text { opacity: 0; }
+        body.step-9 #text-works-5 { opacity: 0; }
+        body.step-9 #text-works-2 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        body.step-10 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-10 .hero-text { opacity: 0; }
+        body.step-10 #text-works-2 { opacity: 0; }
+        body.step-10 #text-works-6 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        body.step-11 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-11 .hero-text { opacity: 0; }
+        body.step-11 #text-works-6 { opacity: 0; }
+        body.step-11 #text-works-3 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        body.step-12 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-12 .hero-text { opacity: 0; }
+        body.step-12 #text-works-3 { opacity: 0; }
+        body.step-12 #text-works-7 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        body.step-13 .layer-grid { opacity: 0; pointer-events: none; }
+        body.step-13 .hero-text { opacity: 0; }
+        body.step-13 #text-works-1, body.step-13 #text-works-2, body.step-13 #text-works-3, body.step-13 #text-works-5, body.step-13 #text-works-6, body.step-13 #text-works-7 { opacity: 0; }
+        body.step-13 #text-works-4 { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        body.step-13 .dot:nth-child(14) { background: var(--orange); transform: scale(1.5); }
 
         .nav { position: fixed; right: 40px; top: 50%; transform: translateY(-50%); z-index: 100; gap: 20px; display: flex; flex-direction: column; contain: layout style paint; }
         .dot { width: 8px; height: 8px; background: #333; border-radius: 50%; transition: background 0.2s ease, transform 0.2s ease; }
@@ -401,6 +493,13 @@
         body.step-4 .dot:nth-child(5) { background: var(--orange); transform: scale(1.5); }
         body.step-5 .dot:nth-child(6) { background: var(--orange); transform: scale(1.5); }
         body.step-6 .dot:nth-child(7) { background: var(--orange); transform: scale(1.5); }
+        body.step-7 .dot:nth-child(8) { background: var(--orange); transform: scale(1.5); }
+        body.step-8 .dot:nth-child(9) { background: var(--orange); transform: scale(1.5); }
+        body.step-9 .dot:nth-child(10) { background: var(--orange); transform: scale(1.5); }
+        body.step-10 .dot:nth-child(11) { background: var(--orange); transform: scale(1.5); }
+        body.step-11 .dot:nth-child(12) { background: var(--orange); transform: scale(1.5); }
+        body.step-12 .dot:nth-child(13) { background: var(--orange); transform: scale(1.5); }
+        body.step-13 .dot:nth-child(14) { background: var(--orange); transform: scale(1.5); }
 
         .animated-title { display: inline-block; position: relative; }
         .animated-title .char { display: inline-block; opacity: 0; animation: fadeInUp 0.3s ease forwards; animation-delay: calc(0.15s + var(--delay)); }
@@ -542,8 +641,8 @@
              .work-meta { font-size: 0.6rem; margin-bottom: 3px; line-height: 1.2; color: #888; text-align: left; }
              .work-role { font-size: 0.65rem; margin: 3px 0; line-height: 1.2; color: #ccc; text-align: left; }
              .work-description { font-size: 0.65rem; line-height: 1.3; color: #aaa; margin-top: 3px; padding: 0; text-align: left; }
-            .work-images-container { flex-direction: column; gap: 15px; flex: 1 1 100%; height: auto; margin: 0 auto 15px auto; width: 90%; }
-             .work-image-box { min-height: 150px; flex: 1; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+            .work-images-container { flex-direction: column; gap: 15px; flex: 1 1 100%; height: auto; margin: 0 auto 15px auto; width: 70%; }
+             .work-image-box { min-height: 100px; flex: 1; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
              .image-label { font-size: 0.8rem; padding: 8px 15px; background: rgba(0,0,0,0.7); border-radius: 4px; font-weight: 500; }
 
             .nav { right: auto; top: auto; left: 50%; bottom: 25px; transform: translateX(-50%); flex-direction: row; gap: 12px; background: rgba(0,0,0,0.6); padding: 8px 15px; border-radius: 20px; backdrop-filter: blur(4px); }
@@ -559,7 +658,7 @@
 <body class="step-0">
 
     <div class="nav">
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
     </div>
 
     <div class="layer-grid">
@@ -623,7 +722,7 @@
                     <img src="personal photos.png" alt="About Photo">
                 </div>
                 <div class="about-text-wrap">
-                    <h2>关于我 <span class="en-sub">ABOUT ME</span></h2>
+                    <h2>关于我 <span class="en-sub">ABOUT ME 1/3</span></h2>
 
                     <div class="about-section">
                         <div class="about-section-title">01</div>
@@ -632,6 +731,17 @@
                             <p><span style="color: var(--green)">2 年教培行业创业背景</span>，在创业期间参与了市场决策、教务规划等运营环节。</p>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-slide" id="text-about-2">
+            <div class="about-container">
+                <div class="about-photo placeholder">
+                    <img src="photography.png" alt="About Photo">
+                </div>
+                <div class="about-text-wrap">
+                    <h2>关于我 <span class="en-sub">ABOUT ME 2/3</span></h2>
 
                     <div class="about-section">
                         <div class="about-section-title">02</div>
@@ -639,6 +749,17 @@
                             <p>先后参与并完成了<span style="color: var(--green)">《江苏警官学院 75 周年》、《吴江文体上场》、《盐城未成年人保护》以及《连云港四美警察》等政企形象片的摄制工作</span>。主要负责视觉内容的拍摄与后期制作，协助项目完成了从创意脚本到影像成片的落地执行。</p>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-slide" id="text-about-3">
+            <div class="about-container">
+                <div class="about-photo placeholder">
+                    <img src="Education and training.png" alt="About Photo">
+                </div>
+                <div class="about-text-wrap">
+                    <h2>关于我 <span class="en-sub">ABOUT ME 3/3</span></h2>
 
                     <div class="about-section">
                         <div class="about-section-title">03</div>
@@ -650,10 +771,10 @@
             </div>
         </div>
 
-        <div class="text-slide" id="text-exp" style="padding: 0 120px;">
-            <h2>个人经验 <span class="en-sub">EXPERIENCE</span></h2>
+        <div class="text-slide" id="text-exp">
+            <h2>个人经验 <span class="en-sub">EXPERIENCE 1/2</span></h2>
             
-            <div class="exp-container" style="max-width: 100%; padding: 0;">
+            <div class="exp-container">
                 <div class="exp-item">
                     <div class="exp-header">
                         <span class="exp-company">孔雀蓝(江苏)文化科技有限公司</span>
@@ -661,7 +782,8 @@
                     </div>
                     <div class="exp-role">摄像、影视制作</div>
                     <div class="exp-desc">
-                        <strong>职能描述：</strong>负责影视项目的<span style="color: var(--orange)">全流程生产</span>，涵盖前期创意策划、分镜脚本创作、现场拍摄以及后期剪辑与调色。
+                        <strong>职能描述：</strong>
+                        <p>负责影视项目的<span style="color: var(--orange)">全流程生产</span>，涵盖前期创意策划、分镜脚本创作、现场拍摄以及后期剪辑与调色。</p>
                         
                         <strong>核心工作：</strong>
                         <ul>
@@ -671,7 +793,13 @@
                         </ul>
                     </div>
                 </div>
+            </div>
+        </div>
 
+        <div class="text-slide" id="text-exp-2">
+            <h2>个人经验 <span class="en-sub">EXPERIENCE 2/2</span></h2>
+            
+            <div class="exp-container">
                 <div class="exp-item">
                     <div class="exp-header">
                         <span class="exp-company">苏州多多畅职教育文化科技有限公司</span>
@@ -679,7 +807,8 @@
                     </div>
                     <div class="exp-role">教务主管</div>
                     <div class="exp-desc">
-                        <strong>职能描述：</strong>负责公司核心<span style="color: var(--orange)">教务体系的建设</span>，涵盖教学大纲的制定、课程规划以及教学内容的质量把控。
+                        <strong>职能描述：</strong>
+                        <p>负责公司核心<span style="color: var(--orange)">教务体系的建设</span>，涵盖教学大纲的制定、课程规划以及教学内容的质量把控。</p>
                         
                         <strong>核心工作：</strong>
                         <ul>
@@ -716,20 +845,6 @@
                         <p class="work-description">盐城亭湖区未成年人保护工作纪实,关注儿童成长与权益保障。</p>
                     </div>
                 </div>
-
-                <div class="work-row reverse">
-                        <div class="work-video-box">
-                            <video controls preload="none" playsinline>
-                                <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_shangchang_02.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                        <div class="work-text-box">
-                            <h3 class="work-title">文体旅·区运会《上场》</h3>
-                            <p class="work-meta">2024.09 | 体育宣传</p>
-                            <p class="work-role">担任：摄像、剪辑</p>
-                            <p class="work-description">吴江文体旅局区运会宣传片,展现运动激情与城市活力。</p>
-                        </div>
-                    </div>
             </div>
             </div>
 
@@ -777,8 +892,79 @@
             </div>
         </div>
 
+        <div class="text-slide" id="text-works-5">
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 5/7</span></h2>
+
+            <div class="works-category-tabs">
+                <div class="category-tab active" data-category="film">影视作品</div>
+                <div class="category-tab" data-category="workflow">工作流构建</div>
+                <div class="category-tab" data-category="ai">AI短片</div>
+            </div>
+
+            <div class="works-category-content active" data-category-content="film">
+                <div class="works-grid">
+                    <div class="work-row reverse">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_shangchang_02.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">文体旅·区运会《上场》</h3>
+                            <p class="work-meta">2024.09 | 体育宣传</p>
+                            <p class="work-role">担任：摄像、剪辑</p>
+                            <p class="work-description">吴江文体旅局区运会宣传片,展现运动激情与城市活力。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="works-category-content" data-category-content="workflow">
+                <div class="works-grid">
+                    <div class="work-row">
+                        <div class="work-images-container">
+                            <div class="work-image-box">
+                                <div class="placeholder-image process">
+                                    <div class="image-label">创作过程</div>
+                                </div>
+                            </div>
+                            <div class="work-image-box">
+                                <div class="placeholder-image result">
+                                    <div class="image-label">创作结果</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">文案自动创作<span style="color: var(--green)">工作流</span></h3>
+                            <p class="work-meta">2024 | 自动化工作流</p>
+                            <p class="work-role">技术栈：n8n、GPT API、内容管理系统</p>
+                            <p class="work-description">基于AI的自动化文案创作工作流，根据预设主题和关键词自动生成符合品牌调性的文案内容，支持多平台格式适配和批量生成。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="works-category-content" data-category-content="ai">
+                <div class="works-grid">
+                    <div class="work-row">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI校园青春MV《青い栞》</h3>
+                            <p class="work-meta">2024 | AI生成短片</p>
+                            <p class="work-role">创作工具：Runway、Midjourney、ComfyUI</p>
+                            <p class="work-description">结合AI图像生成与视频生成技术创作的校园青春MV，探索人工智能辅助下的新型叙事语言与视觉表达可能性。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="text-slide" id="text-works-2">
-            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 2/4</span></h2>
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 2/7</span></h2>
 
             <div class="works-category-tabs">
                 <div class="category-tab active" data-category="film">影视作品</div>
@@ -801,7 +987,64 @@
                             <p class="work-description">公安题材短片,探索制服下的人性温度与职业坚守。</p>
                         </div>
                     </div>
+                </div>
+            </div>
 
+            <div class="works-category-content" data-category-content="workflow">
+                <div class="works-grid">
+                    <div class="work-row">
+                        <div class="work-images-container">
+                            <div class="work-image-box">
+                                <div class="placeholder-image process">
+                                    <div class="image-label">搜集过程</div>
+                                </div>
+                            </div>
+                            <div class="work-image-box">
+                                <div class="placeholder-image result">
+                                    <div class="image-label">搜集结果</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">素材自动化搜集<span style="color: var(--green)">工作流</span></h3>
+                            <p class="work-meta">2024 | 自动化工作流</p>
+                            <p class="work-role">技术栈：N8N、GeminiAPI、油管API</p>
+                            <p class="work-description">自动化素材搜集和管理工作流，根据关键词和主题自动从多个平台抓取相关素材，进行分类整理和质量筛选，为内容创作提供丰富的素材库。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="works-category-content" data-category-content="ai">
+                <div class="works-grid">
+                    <div class="work-row">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI校园青春MV《青い栞》</h3>
+                            <p class="work-meta">2024 | AI生成短片</p>
+                            <p class="work-role">创作工具：Runway、Midjourney、ComfyUI</p>
+                            <p class="work-description">结合AI图像生成与视频生成技术创作的校园青春MV，探索人工智能辅助下的新型叙事语言与视觉表达可能性。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-slide" id="text-works-6">
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 6/7</span></h2>
+
+            <div class="works-category-tabs">
+                <div class="category-tab active" data-category="film">影视作品</div>
+                <div class="category-tab" data-category="workflow">工作流构建</div>
+                <div class="category-tab" data-category="ai">AI短片</div>
+            </div>
+
+            <div class="works-category-content active" data-category-content="film">
+                <div class="works-grid">
                     <div class="work-row reverse">
                         <div class="work-video-box">
                             <video controls preload="none" playsinline>
@@ -863,7 +1106,7 @@
         </div>
 
         <div class="text-slide" id="text-works-3">
-            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 3/4</span></h2>
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 3/7</span></h2>
 
             <div class="works-category-tabs">
                 <div class="category-tab active" data-category="film">影视作品</div>
@@ -884,20 +1127,6 @@
                         <p class="work-meta">2023.11 | 公安题材</p>
                         <p class="work-role">担任：导演、摄像、剪辑</p>
                         <p class="work-description">连云港公安四美警察评选参赛作品,记录基层民警的温暖故事。</p>
-                    </div>
-                </div>
-
-                <div class="work-row reverse">
-                    <div class="work-video-box">
-                        <video controls preload="none" playsinline>
-                            <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_zhangjiagang_06.mp4" type="video/mp4">
-                        </video>
-                    </div>
-                    <div class="work-text-box">
-                        <h3 class="work-title">张家港边检站·奋进四十载</h3>
-                        <p class="work-meta">2022 | 政务宣传</p>
-                        <p class="work-role">担任：摄像、剪辑</p>
-                        <p class="work-description">张家港出入境边防检查站成立40周年纪念片,回顾初心使命与发展历程。</p>
                     </div>
                 </div>
             </div>
@@ -947,8 +1176,79 @@
             </div>
         </div>
 
+        <div class="text-slide" id="text-works-7">
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 7/7</span></h2>
+
+            <div class="works-category-tabs">
+                <div class="category-tab active" data-category="film">影视作品</div>
+                <div class="category-tab" data-category="workflow">工作流构建</div>
+                <div class="category-tab" data-category="ai">AI短片</div>
+            </div>
+
+            <div class="works-category-content active" data-category-content="film">
+                <div class="works-grid">
+                    <div class="work-row reverse">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="https://ddcz-1315997005.cos.ap-nanjing.myqcloud.com/static/zuopinji/zuopinji_zhangjiagang_06.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">张家港边检站·奋进四十载</h3>
+                            <p class="work-meta">2022 | 政务宣传</p>
+                            <p class="work-role">担任：摄像、剪辑</p>
+                            <p class="work-description">张家港出入境边防检查站成立40周年纪念片,回顾初心使命与发展历程。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="works-category-content" data-category-content="workflow">
+                <div class="works-grid">
+                    <div class="work-row">
+                        <div class="work-images-container">
+                            <div class="work-image-box">
+                                <div class="placeholder-image process">
+                                    <div class="image-label">抓取过程</div>
+                                </div>
+                            </div>
+                            <div class="work-image-box">
+                                <div class="placeholder-image result">
+                                    <div class="image-label">抓取结果</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">热点自动抓取<span style="color: var(--green)">工作流</span></h3>
+                            <p class="work-meta">2024 | 自动化工作流</p>
+                            <p class="work-role">技术栈：飞书多维表格集成、自动化机器人、N8N、searh.API</p>
+                            <p class="work-description">实时热点监测和分析工作流，自动抓取多个平台的热点话题和趋势，进行数据分析和情感分析，为内容创作提供及时的热点参考。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="works-category-content" data-category-content="ai">
+                <div class="works-grid">
+                    <div class="work-row">
+                        <div class="work-video-box">
+                            <video controls preload="none" playsinline>
+                                <source src="video/ai_film_example1.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <div class="work-text-box">
+                            <h3 class="work-title">AI校园青春MV《青い栞》</h3>
+                            <p class="work-meta">2024 | AI生成短片</p>
+                            <p class="work-role">创作工具：Runway、Midjourney、ComfyUI</p>
+                            <p class="work-description">结合AI图像生成与视频生成技术创作的校园青春MV，探索人工智能辅助下的新型叙事语言与视觉表达可能性。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="text-slide" id="text-works-4">
-            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 4/4</span></h2>
+            <h2>个人作品 <span class="en-sub" id="works-page-number">WORKS 4/7</span></h2>
 
             <div class="works-category-tabs">
                 <div class="category-tab active" data-category="film">影视作品</div>
@@ -1056,7 +1356,7 @@
 
         // 鼠标滚轮逻辑 - 优化：添加节流
         let currentStep = 0;
-        const maxStep = 7;
+        const maxStep = 13;
         let isAnimating = false;
         let lastWheelTime = 0;
         const wheelThrottle = 80; // 节流时间 80ms
@@ -1083,15 +1383,15 @@
 
         // 检查是否可以导航到下一步
         function canNavigateToNextStep(nextStep) {
-            // 如果当前在作品页面 (step 4-7)
-            if (currentStep >= 4 && currentStep <= 7 && nextStep >= 4 && nextStep <= 7) {
+            // 如果当前在作品页面 (step 7-13)
+            if (currentStep >= 7 && currentStep <= 13 && nextStep >= 7 && nextStep <= 13) {
                 // 获取当前选中的分类
                 const activeTab = document.querySelector('.category-tab.active');
                 if (activeTab) {
                     const category = activeTab.getAttribute('data-category');
-                    // 影视作品分类可以在所有4个页面之间切换
-                    // 工作流构建分类只能在前3个页面之间切换
-                    if (category === 'workflow' && nextStep > 6) {
+                    // 影视作品分类可以在所有7个页面之间切换
+                    // 工作流构建分类只能在前5个页面之间切换
+                    if (category === 'workflow' && nextStep > 11) {
                         return false;
                     }
                     // 只有影视作品和工作流构建分类可以在作品页面之间切换
@@ -1105,8 +1405,8 @@
 
         // 检查是否可以导航到上一步
         function canNavigateToPrevStep(prevStep) {
-            // 如果当前在作品页面 (step 4-7)
-            if (currentStep >= 4 && currentStep <= 7 && prevStep >= 4 && prevStep <= 7) {
+            // 如果当前在作品页面 (step 7-13)
+            if (currentStep >= 7 && currentStep <= 13 && prevStep >= 7 && prevStep <= 13) {
                 // 获取当前选中的分类
                 const activeTab = document.querySelector('.category-tab.active');
                 if (activeTab) {
@@ -1130,7 +1430,7 @@
             loadVideosForStep(newStep);
 
             // 更新作品页面页码和分类标签状态（如果在作品页面）
-            if (newStep >= 4 && newStep <= 7) {
+            if (newStep >= 7 && newStep <= 13) {
                 // 获取当前激活的分类
                 let activeCategory = 'film';
                 const activeTab = document.querySelector('.category-tab.active');
@@ -1203,9 +1503,17 @@
         // 视频懒加载函数
         const loadedSteps = new Set();
         function loadVideosForStep(step) {
-            // 只对作品页面（step 4-7）进行视频加载
-            if (step >= 4 && step <= 7 && !loadedSteps.has(step)) {
-                const pageId = `text-works-${step - 3}`;
+            // 只对作品页面（step 7-13）进行视频加载
+            if (step >= 7 && step <= 13 && !loadedSteps.has(step)) {
+                let pageId = '';
+                if (step === 7) pageId = 'text-works-1';
+                else if (step === 8) pageId = 'text-works-5';
+                else if (step === 9) pageId = 'text-works-2';
+                else if (step === 10) pageId = 'text-works-6';
+                else if (step === 11) pageId = 'text-works-3';
+                else if (step === 12) pageId = 'text-works-7';
+                else if (step === 13) pageId = 'text-works-4';
+                
                 const page = document.getElementById(pageId);
                 if (page) {
                     const videos = page.querySelectorAll('video');
@@ -1243,9 +1551,9 @@
         function updateNavDots(category) {
             const dots = document.querySelectorAll('.nav .dot');
             if (category === 'workflow') {
-                // 工作流构建分类只显示7个导航图标
+                // 工作流构建分类只显示11个导航图标
                 dots.forEach((dot, index) => {
-                    if (index === 7) { 
+                    if (index >= 11) { 
                         dot.style.display = 'none';
                     } else {
                         dot.style.display = 'block';
@@ -1288,13 +1596,20 @@
             let pageText = '';
 
             if (category === 'film') {
-                const pageNum = currentStep >= 4 && currentStep <= 7 ? currentStep - 3 : 1;
-                pageText = `WORKS ${pageNum}/4`;
+                let pageNum = 1;
+                if (currentStep === 7) { pageNum = 1; } 
+                else if (currentStep === 8) { pageNum = 2; } 
+                else if (currentStep === 9) { pageNum = 3; } 
+                else if (currentStep === 10) { pageNum = 4; } 
+                else if (currentStep === 11) { pageNum = 5; } 
+                else if (currentStep === 12) { pageNum = 6; } 
+                else if (currentStep === 13) { pageNum = 7; }
+                pageText = `WORKS ${pageNum}/7`;
             } else if (category === 'workflow') {
                 let pageNum = 1;
-                if (currentStep === 4) { pageNum = 1; } 
-                else if (currentStep === 5) { pageNum = 2; } 
-                else if (currentStep === 6) { pageNum = 3; }
+                if (currentStep === 7) { pageNum = 1; } 
+                else if (currentStep === 9) { pageNum = 2; } 
+                else if (currentStep === 11) { pageNum = 3; }
                 pageText = `WORKS ${pageNum}/3`;
             } else if (category === 'ai') {
                 pageText = 'WORKS 1/1';
